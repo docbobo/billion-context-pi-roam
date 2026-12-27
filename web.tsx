@@ -63,15 +63,20 @@ export default defineFacet((_host, self) => {
 function BiliPage() {
 	const { t } = useMessages(messages);
 	const [origin, setOrigin] = useState<string>();
+	const [token, setToken] = useState<string>();
 	const [unavailable, setUnavailable] = useState(false);
 	useEffect(() => {
 		let live = true;
 		void fetch(ORIGIN_ROUTE)
-			.then((response) => (response.ok ? (response.json() as Promise<{ origin?: string }>) : undefined))
+			.then((response) =>
+				response.ok ? (response.json() as Promise<{ origin?: string; token?: string }>) : undefined,
+			)
 			.then((body) => {
 				if (!live) return;
-				if (body?.origin) setOrigin(body.origin);
-				else setUnavailable(true);
+				if (body?.origin) {
+					setOrigin(body.origin);
+					setToken(body.token);
+				} else setUnavailable(true);
 			})
 			.catch(() => {
 				if (live) setUnavailable(true);
@@ -82,6 +87,7 @@ function BiliPage() {
 	}, []);
 	if (unavailable) return <Text>{t("unavailable")}</Text>;
 	if (!origin) return <Text>{t("loading")}</Text>;
+	const tokenQuery = token ? `token=${encodeURIComponent(token)}` : "";
 	return (
 		<div
 			style={{
@@ -94,13 +100,13 @@ function BiliPage() {
 			}}
 		>
 			<div style={{ display: "flex", justifyContent: "flex-end", padding: "4px 8px" }}>
-				<a href={`${origin}/__bili/`} target="_blank" rel="noreferrer">
+				<a href={`${origin}/__bili/${tokenQuery ? `?${tokenQuery}` : ""}`} target="_blank" rel="noreferrer">
 					{t("openInBrowser")}
 				</a>
 			</div>
 			<iframe
 				title={t("appTitle")}
-				src={`${origin}/__bili/?embed=1`}
+				src={`${origin}/__bili/?embed=1${tokenQuery ? `&${tokenQuery}` : ""}`}
 				style={{ flex: 1, width: "100%", minHeight: 0, border: 0 }}
 			/>
 		</div>
