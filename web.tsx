@@ -3,7 +3,12 @@
 // server facet's `/x/shin.billion-context/origin` route.
 
 import { Text } from "@earendil-works/elanor-react";
-import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
+import {
+	defineFacet,
+	PAGE_SIGN_IN_STORAGE,
+	SIGN_IN_STORAGE,
+	Translations,
+} from "@earendil-works/pi-roam/v1";
 import {
 	appView,
 	type Command,
@@ -67,7 +72,9 @@ function BiliPage() {
 	const [unavailable, setUnavailable] = useState(false);
 	useEffect(() => {
 		let live = true;
-		void fetch(ORIGIN_ROUTE)
+		// The page's own sign-in token: this fetch is outside the WebSocket link, so the bearer header is explicit.
+		const signIn = sessionStorage.getItem(PAGE_SIGN_IN_STORAGE) ?? localStorage.getItem(SIGN_IN_STORAGE);
+		void fetch(ORIGIN_ROUTE, signIn ? { headers: { Authorization: `Bearer ${signIn}` } } : undefined)
 			.then((response) =>
 				response.ok ? (response.json() as Promise<{ origin?: string; token?: string }>) : undefined,
 			)
